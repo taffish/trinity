@@ -1,9 +1,37 @@
-# taf-trinity
+# Trinity
 
-Trinity **2.16.5-r1** packages the official FULL source for de novo RNA-seq assembly.
-The default command invokes upstream `Trinity` without an algorithm patch.
+Trinity assembles RNA-seq reads into transcript sequences without a reference genome.
 
-## Quick start
+> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
+
+**TAFFISH Tool** · `trinity` · `2.16.5-r1` · [Upstream](https://github.com/trinityrnaseq/trinityrnaseq/wiki) · [TAFFISH Hub](https://taffish.github.io/en/apps/trinity/2.16.5-r1/)
+
+**[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
+
+## Installation
+
+New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
+
+Container platforms: `linux/amd64`, `linux/arm64`.
+
+```sh
+taf update
+taf install trinity 2.16.5-r1
+```
+
+## Quick Start
+
+Use the Trinity assembly `trinity_paired.Trinity.fasta` or substitute your assembled FASTA.
+
+```sh
+taf-trinity-v2.16.5-r1 TrinityStats.pl trinity_paired.Trinity.fasta
+```
+
+Read the assembly summary printed by `TrinityStats.pl`.
+
+## Usage
+
+### Additional examples
 
 Install with `taf install trinity`, then run from a writable project directory
 with enough memory and scratch space:
@@ -31,7 +59,7 @@ taf-trinity -- --no_version_check --seqType fq --max_memory 10G \
 `--max_memory` is an upstream job setting, not a hard container memory limit.
 Allow additional RAM and disk for the process tree and temporary files.
 
-## Commands and paths
+### Commands and paths
 
 ```sh
 taf-trinity --help
@@ -58,7 +86,40 @@ printed and a warning about the unavailable check is expected. For analysis,
 `--no_version_check` suppresses this optional check. No runtime database download
 or network connection is needed for the supported workflow.
 
-## Input resources and recovery
+### Normalization and abundance utilities
+
+```sh
+taf-trinity insilico_read_normalization.pl --seqType fq --JM 10G --max_cov 50 \
+  --left left.fq.gz --right right.fq.gz --pairs_together --CPU 4 --output trinity_norm
+taf-trinity align_and_estimate_abundance.pl --transcripts trinity_paired.Trinity.fasta \
+  --seqType fq --left left.fq.gz --right right.fq.gz --est_method salmon \
+  --thread_count 4 --prep_reference --output_dir sample_abundance
+taf-trinity abundance_estimates_to_matrix.pl --est_method salmon \
+  --cross_sample_norm none --name_sample_by_basedir --gene_trans_map trinity_paired.Trinity.fasta.gene_trans_map \
+  --out_prefix abundance sample_abundance/quant.sf
+```
+
+`--cross_sample_norm none` is required here: default TMM normalization needs an
+R/Bioconductor environment that this image does not supply. Counts and TPM matrices
+are output data, not a bundled differential-expression analysis or report.
+For single-end abundance estimation, `--fragment_length` (default 200) and
+`--fragment_std` (default 80) are forwarded to Salmon; set them to appropriate
+values for your library. They are distinct from Trinity's final-filter defaults.
+Quantification files combined into a matrix must use exactly the same transcript
+reference. A mismatch fails explicitly; use a new `--out_prefix` so a failed run
+cannot truncate previously produced matrices.
+
+### TAFFISH help
+
+```sh
+taf-trinity-v2.16.5-r1 --help
+```
+
+See [this release on TAFFISH Hub](https://taffish.github.io/en/apps/trinity/2.16.5-r1/) for the original help and, where available, structured guides, parameters and command previews.
+
+## Inputs and Outputs
+
+### Input resources and recovery
 
 Reads, transcript references, genome-guided BAMs and derived indexes are **project
 data**, not a downloaded global database. No production database/model or download
@@ -124,30 +185,20 @@ and confirm the input encoding before preparing trimmed inputs separately;
 do not change real quality scores just to make detection pass. Use a new output
 directory whenever the input preparation changes.
 
-## Normalization and abundance utilities
+## Technical Details
 
-```sh
-taf-trinity insilico_read_normalization.pl --seqType fq --JM 10G --max_cov 50 \
-  --left left.fq.gz --right right.fq.gz --pairs_together --CPU 4 --output trinity_norm
-taf-trinity align_and_estimate_abundance.pl --transcripts trinity_paired.Trinity.fasta \
-  --seqType fq --left left.fq.gz --right right.fq.gz --est_method salmon \
-  --thread_count 4 --prep_reference --output_dir sample_abundance
-taf-trinity abundance_estimates_to_matrix.pl --est_method salmon \
-  --cross_sample_norm none --name_sample_by_basedir --gene_trans_map trinity_paired.Trinity.fasta.gene_trans_map \
-  --out_prefix abundance sample_abundance/quant.sf
-```
+Release: [v2.16.5-r1](https://github.com/taffish/trinity/tree/v2.16.5-r1) · [Package manifest](https://github.com/taffish/trinity/blob/9cc1b8698383082ae8d36e93d06ff68fa31274b1/taffish.toml) · Image: `ghcr.io/taffish/trinity:2.16.5-r1`
 
-`--cross_sample_norm none` is required here: default TMM normalization needs an
-R/Bioconductor environment that this image does not supply. Counts and TPM matrices
-are output data, not a bundled differential-expression analysis or report.
-For single-end abundance estimation, `--fragment_length` (default 200) and
-`--fragment_std` (default 80) are forwarded to Salmon; set them to appropriate
-values for your library. They are distinct from Trinity's final-filter defaults.
-Quantification files combined into a matrix must use exactly the same transcript
-reference. A mismatch fails explicitly; use a new `--out_prefix` so a failed run
-cannot truncate previously produced matrices.
+<details>
+<summary>Package overview</summary>
 
-## Included components and boundaries
+Trinity **2.16.5-r1** packages the official FULL source for de novo RNA-seq assembly.
+The default command invokes upstream `Trinity` without an algorithm patch.
+
+</details>
+
+<details>
+<summary>Included components and boundaries</summary>
 
 Included: Inchworm, Chrysalis, Butterfly, core Perl/Python utilities, ParaFly,
 seqtk-trinity, bamsifter with bundled static HTSlib, slclust, collectl, Trimmomatic 0.40,
@@ -169,7 +220,10 @@ FASTA/matrices with separately installed downstream tools. Genome-guided and
 long-read modes require appropriate user-supplied inputs and may need additional
 tools; their full workflows are not implied by the core CLI scope.
 
-## Build identity and maintenance
+</details>
+
+<details>
+<summary>Build identity and maintenance</summary>
 
 - Image: `ghcr.io/taffish/trinity:2.16.5-r1`; native `linux/amd64` and `linux/arm64`.
 - Official tag: `Trinity-v2.16.5`, commit `98b3b95b15d5ed7efa8e3c1ce764674c12c81fb0`.
@@ -185,7 +239,10 @@ tools; their full workflows are not implied by the core CLI scope.
   checks are lightweight identity/linkage checks; functional assembly tests run
   separately against the final image. Current acceptance is recorded by maintainers.
 
-## Packaging validation
+</details>
+
+<details>
+<summary>Packaging validation</summary>
 
 The 2.16.5 candidate passed fresh native ARM64 Docker/Podman and xjp native
 amd64 Docker/Podman/Apptainer checks, including the actual generated wrapper.
@@ -201,7 +258,15 @@ build-tree intermediates are absent; official source helpers, examples, jars and
 license notices remain. Publication, subsequent Action builds and Index ingestion
 are separate maintainer actions.
 
-## Licenses and citations
+</details>
+
+## License and Citation
+
+TAFFISH packaging: `Apache-2.0`.
+
+Upstream license information: BSD-3-Clause with bundled third-party components including ParaFly, seqtk-trinity, Trimmomatic, collectl, bamsifter/htslib, and Ubuntu-packaged runtime tools.
+
+### Licenses and citations
 
 TAFFISH packaging is Apache-2.0. Trinity is BSD-3-Clause; bundled plugins and
 Ubuntu packages retain their own licenses. The included Salmon 2.12.0 release
@@ -217,3 +282,7 @@ This is not an Apache-only redistribution of all components or adapter sequences
 - [Running Trinity](https://github.com/trinityrnaseq/trinityrnaseq/wiki/Running-Trinity)
 - Grabherr et al. 2011: DOI `10.1038/nbt.1883`, PMID `21572440`.
 - Haas et al. 2013: DOI `10.1038/nprot.2013.084`, PMID `23845962`.
+
+### Citing TAFFISH
+
+Han K et al. [TAFFISH: shell-native command-level reproducibility for bioinformatics](https://doi.org/10.1093/bioinformatics/btag825). *Bioinformatics*. 2026;42(12):btag825.
