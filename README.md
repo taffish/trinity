@@ -8,6 +8,18 @@ Trinity assembles RNA-seq reads into transcript sequences without a reference ge
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
+## What's Included
+
+Trinity 2.16.5 defaults to `Trinity` for transcriptome assembly. The release includes Inchworm, Chrysalis and Butterfly.
+
+- Utilities include `insilico_read_normalization.pl` for read normalization and `TrinityStats.pl` for assembly statistics.
+- `align_and_estimate_abundance.pl` and `abundance_estimates_to_matrix.pl` handle quantification and matrices. R/Bioconductor normalization and reporting require a separate environment.
+- Salmon 2.12.0 provides `salmon` for final filtering and quantification. It cannot use Salmon 1.x indexes. Check the logs because filtering can fail even when Trinity exits successfully.
+
+Trinity can attempt an online version check. The `--full_cleanup` option deletes the assembly work tree.
+
+Trimmomatic 0.40 is included. Optional quantification backends such as RSEM and kallisto are separate.
+
 ## Installation
 
 New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
