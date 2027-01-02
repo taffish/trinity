@@ -2,9 +2,14 @@
 
 Trinity assembles RNA-seq reads into transcript sequences without a reference genome.
 
-> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
+Trinity is developed by the [Trinity project](https://github.com/trinityrnaseq/trinityrnaseq/wiki). [TAFFISH](https://taffish.com) maintains this package and its container images.
 
-**TAFFISH Tool** · `trinity` · `2.16.5-r1` · [Upstream](https://github.com/trinityrnaseq/trinityrnaseq/wiki) · [TAFFISH Hub](https://taffish.github.io/en/apps/trinity/2.16.5-r1/)
+> If you find TAFFISH useful in your research, please [cite our paper](https://doi.org/10.1093/bioinformatics/btag825).
+
+**TAFFISH Tool** · `trinity` · `2.16.5-r1`
+
+📖 **Documentation** — Find installation instructions and package help on [TAFFISH Hub](https://taffish.github.io/en/apps/trinity/2.16.5-r1/).\
+📦 **Container images** — Available on [Docker Hub](https://hub.docker.com/r/taffish/trinity) and [GHCR](https://github.com/taffish/trinity/pkgs/container/trinity).
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
